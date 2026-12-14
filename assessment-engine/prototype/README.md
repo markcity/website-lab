@@ -1,0 +1,2 @@
+# Mobile prototype
+Open index.html directly in a browser. Self-contained, no network requests, no storage or email. Use fictional details. The embedded template is a snapshot of v1; regenerate when the template changes. Scoring is client-side for demonstration only; production must validate and score server-side. Test all ready (100), all unknown (0), N/A exclusions, back navigation, contact validation and restart. No live hosting configured.
