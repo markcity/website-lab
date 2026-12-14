@@ -1,0 +1,518 @@
+{
+  "id": "business-resilience",
+  "version": 1,
+  "title": "Business Resilience Check",
+  "locale": "en-GB",
+  "disclaimer": "Indicative self-assessment, not an audit or certification.",
+  "categories": [
+    "technology",
+    "people",
+    "finance",
+    "operations",
+    "preparedness"
+  ],
+  "scoring": {
+    "method": "round(100 * earned / applicable_max)",
+    "all_not_applicable": "unscored",
+    "rounding": "half_up",
+    "unknown_score": 0,
+    "bands": [
+      {
+        "min": 0,
+        "max": 19,
+        "label": "Highly vulnerable"
+      },
+      {
+        "min": 20,
+        "max": 39,
+        "label": "Significant exposure"
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "label": "Room for improvement"
+      },
+      {
+        "min": 60,
+        "max": 79,
+        "label": "Generally resilient"
+      },
+      {
+        "min": 80,
+        "max": 100,
+        "label": "Strong resilience"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "computer",
+      "category": "technology",
+      "prompt": "If your main computer failed today, how quickly could you resume work?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Within an hour",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Same day",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "Several days",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Prepare a replacement device and recovery procedure.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "backup",
+      "category": "technology",
+      "prompt": "When did you last test recovering your business data from a backup?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Within 3 months",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Within a year",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "Never or over a year ago",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Test restoring critical data.",
+      "critical_flag_options": [
+        "unprepared",
+        "unknown"
+      ]
+    },
+    {
+      "id": "internet",
+      "category": "technology",
+      "prompt": "If your internet or cloud services stopped working, could you continue operating?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Fully",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Partially",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "Not at all",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Prepare offline workflows and alternative connectivity.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "owner",
+      "category": "people",
+      "prompt": "Could your business operate without you for two weeks?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Easily",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "With difficulty",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Document and delegate essential responsibilities.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "employee",
+      "category": "people",
+      "prompt": "If a key employee left tomorrow, could someone else do their job?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Yes",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Partially",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        },
+        {
+          "id": "na",
+          "label": "Not applicable",
+          "points": null
+        }
+      ],
+      "recommendation": "Cross-train staff.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "process",
+      "category": "people",
+      "prompt": "Are your important business processes documented?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Most",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Some",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "None",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Document critical workflows.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "cash",
+      "category": "finance",
+      "prompt": "How long could your business survive without new income?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "3 months or more",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "1 to under 3 months",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "Less than a month",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Review cash flow and contingency reserves.",
+      "critical_flag_options": [
+        "unprepared",
+        "unknown"
+      ]
+    },
+    {
+      "id": "customer",
+      "category": "finance",
+      "prompt": "How dependent are you on your largest customer?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Not very",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Moderately",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "Very",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Diversify customer income.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "bank",
+      "category": "finance",
+      "prompt": "If your main banking or payment service stopped working, could you still make and receive payments?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Yes",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "With difficulty",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Establish alternative payment arrangements.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "premises",
+      "category": "operations",
+      "prompt": "If your premises became unavailable, could you continue trading?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Fully",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Partially",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        },
+        {
+          "id": "na",
+          "label": "Not applicable",
+          "points": null
+        }
+      ],
+      "recommendation": "Plan alternative working arrangements.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "supplier",
+      "category": "operations",
+      "prompt": "If your main supplier failed, do you have an alternative?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Ready to use",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Could find one",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        },
+        {
+          "id": "na",
+          "label": "Not applicable",
+          "points": null
+        }
+      ],
+      "recommendation": "Identify and qualify alternative suppliers.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "contact",
+      "category": "operations",
+      "prompt": "Could you contact customers if normal communication systems failed?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Easily",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "With difficulty",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Maintain secure alternative contact channels.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "plan",
+      "category": "preparedness",
+      "prompt": "Do you have a plan for dealing with major business disruption?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Tested plan",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Basic plan",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "No plan",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Create and exercise a continuity plan.",
+      "critical_flag_options": []
+    },
+    {
+      "id": "mfa",
+      "category": "preparedness",
+      "prompt": "Are your important online accounts protected by two-factor authentication?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "All",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Some",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "None",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Enable MFA on critical accounts.",
+      "critical_flag_options": [
+        "unprepared",
+        "unknown"
+      ]
+    },
+    {
+      "id": "review",
+      "category": "preparedness",
+      "prompt": "How often do you review the risks facing your business?",
+      "options": [
+        {
+          "id": "ready",
+          "label": "Regularly",
+          "points": 3
+        },
+        {
+          "id": "partial",
+          "label": "Occasionally",
+          "points": 2
+        },
+        {
+          "id": "unprepared",
+          "label": "Never",
+          "points": 0
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know",
+          "points": 0
+        }
+      ],
+      "recommendation": "Schedule regular risk reviews.",
+      "critical_flag_options": []
+    }
+  ],
+  "capture": {
+    "required": [
+      "first_name",
+      "email"
+    ],
+    "optional_permissions": [
+      "consultant_followup",
+      "marketing"
+    ]
+  }
+}
