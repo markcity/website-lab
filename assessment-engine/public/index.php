@@ -31,7 +31,8 @@ h1,h2{line-height:1.2}small,a{color:#12604e}
 <?php if ($templates === null): ?>
 <p>Database unavailable. Run <code>python tools/init_db.py</code> from the project folder.</p>
 <?php else: ?>
-<p>SQLite connected · Read-only</p>
+<p>SQLite connected · Read-only catalogue</p>
+<p><a href="assessment.php?campaign=projektor-digital">Projektor Digital test assessment</a> · Synthetic data only. Submissions are saved. Email is disabled.</p>
 <h2>Published templates</h2>
 <?php if (!$templates): ?><p>No published templates yet.</p><?php endif ?>
 <?php foreach ($templates as $item): ?>
@@ -39,6 +40,7 @@ h1,h2{line-height:1.2}small,a{color:#12604e}
 Version <?= (int) $item['version'] ?> · <?= (int) $item['questions'] ?> questions</article>
 <?php endforeach ?>
 <?php endif ?>
+<p><a href="scoring.php">Try the scoring demonstration</a></p>
 <a href="check.php">Check server compatibility</a>
 </main>
 </html>

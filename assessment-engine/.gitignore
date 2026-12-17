@@ -29,6 +29,7 @@ config.local.*
 *.db.*
 *.sql
 !database/schema.sql
+!database/migrations/**/*.sql
 *.backup
 *.kdbx
 *.local

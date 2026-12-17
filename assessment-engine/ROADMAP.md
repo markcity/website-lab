@@ -1,7 +1,7 @@
 # Roadmap
-1. Complete locally, pending review. PHP/PDO SQLite foundation, Python initialiser, synthetic fixtures, read-only catalogue, compatibility check and pytest suite. CI and migrations remain future work.
-2. Implement template validation, scoring and tests (0/100, unknown, N/A, flags, versioning).
-3. Mobile questionnaire, capture and results with accessible controls.
+1. Reviewed and pushed. PHP/PDO SQLite foundation, Python initialiser, synthetic fixtures, read-only catalogue, compatibility check and pytest suite. CI and migrations remain future work.
+2. Complete locally, pending review. PHP validation and scoring by published version, category scores, bands, priority risks, recommendations, synthetic demo and automated tests. Git tracks future SQL under database/migrations/.
+3. Complete locally, pending review. Campaign questionnaire, contact and permission capture, server scoring, atomic submissions, retry protection, private on-screen results and nested URL tests. Email is inactive.
 4. Consultant verification, session handling, tenant provisioning and campaign sharing.
 5. Transactional outbox, email worker, results links and notifications.
 6. Dashboard, answer views, export/delete, tenant authorization tests.
