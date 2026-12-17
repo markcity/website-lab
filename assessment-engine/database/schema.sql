@@ -1,16 +1,165 @@
--- Proposed MySQL 8 design; not yet executed or migrated.
-CREATE TABLE tenants (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(200) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE users (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, first_name VARCHAR(100) NOT NULL, surname VARCHAR(100) NOT NULL, email VARCHAR(254) NOT NULL UNIQUE, verified_at DATETIME NULL);
-CREATE TABLE tenant_users (tenant_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NOT NULL, role ENUM('owner','member') NOT NULL, PRIMARY KEY(tenant_id,user_id), FOREIGN KEY(tenant_id) REFERENCES tenants(id), FOREIGN KEY(user_id) REFERENCES users(id));
-CREATE TABLE assessment_templates (id VARCHAR(80) PRIMARY KEY, title VARCHAR(200) NOT NULL);
-CREATE TABLE assessment_versions (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, template_id VARCHAR(80) NOT NULL, version INT UNSIGNED NOT NULL, definition JSON NOT NULL, published_at DATETIME NULL, UNIQUE(template_id,version), FOREIGN KEY(template_id) REFERENCES assessment_templates(id));
-CREATE TABLE campaigns (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, version_id BIGINT UNSIGNED NOT NULL, slug VARCHAR(80) NOT NULL UNIQUE, title VARCHAR(200) NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, UNIQUE(tenant_id,id,version_id), FOREIGN KEY(tenant_id) REFERENCES tenants(id), FOREIGN KEY(version_id) REFERENCES assessment_versions(id));
-CREATE TABLE respondents (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, first_name VARCHAR(100) NOT NULL, email VARCHAR(254) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE(tenant_id,id), FOREIGN KEY(tenant_id) REFERENCES tenants(id));
-CREATE TABLE submissions (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, campaign_id BIGINT UNSIGNED NOT NULL, version_id BIGINT UNSIGNED NOT NULL, respondent_id BIGINT UNSIGNED NOT NULL, idempotency_key VARCHAR(80) NOT NULL, score TINYINT UNSIGNED NULL CHECK(score <= 100), result JSON NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE(tenant_id,id), UNIQUE(campaign_id,idempotency_key), FOREIGN KEY(tenant_id,campaign_id,version_id) REFERENCES campaigns(tenant_id,id,version_id), FOREIGN KEY(tenant_id,respondent_id) REFERENCES respondents(tenant_id,id));
-CREATE TABLE answers (tenant_id BIGINT UNSIGNED NOT NULL, submission_id BIGINT UNSIGNED NOT NULL, question_id VARCHAR(80) NOT NULL, option_id VARCHAR(80) NOT NULL, points TINYINT UNSIGNED NULL, PRIMARY KEY(tenant_id,submission_id,question_id), FOREIGN KEY(tenant_id,submission_id) REFERENCES submissions(tenant_id,id) ON DELETE CASCADE);
-CREATE TABLE consent_events (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, respondent_id BIGINT UNSIGNED NOT NULL, purpose VARCHAR(80) NOT NULL, granted BOOLEAN NOT NULL, notice_version VARCHAR(40) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(tenant_id,respondent_id) REFERENCES respondents(tenant_id,id) ON DELETE CASCADE);
-CREATE TABLE access_tokens (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, token_hash BINARY(32) NOT NULL UNIQUE, purpose ENUM('verify','login','result') NOT NULL, user_id BIGINT UNSIGNED NULL, tenant_id BIGINT UNSIGNED NULL, submission_id BIGINT UNSIGNED NULL, expires_at DATETIME NOT NULL, used_at DATETIME NULL, revoked_at DATETIME NULL, FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(tenant_id,submission_id) REFERENCES submissions(tenant_id,id) ON DELETE CASCADE, CHECK((purpose='result' AND tenant_id IS NOT NULL AND submission_id IS NOT NULL AND user_id IS NULL) OR (purpose IN ('verify','login') AND user_id IS NOT NULL AND submission_id IS NULL AND tenant_id IS NULL)));
-CREATE TABLE email_queue (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NULL, user_id BIGINT UNSIGNED NULL, submission_id BIGINT UNSIGNED NULL, kind VARCHAR(40) NOT NULL, dedupe_key VARCHAR(160) NOT NULL UNIQUE, status ENUM('pending','processing','sent','failed') DEFAULT 'pending', attempts INT UNSIGNED DEFAULT 0, next_attempt_at DATETIME NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(tenant_id,submission_id) REFERENCES submissions(tenant_id,id) ON DELETE CASCADE, INDEX(status,next_attempt_at));
-CREATE TABLE audit_log (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, actor_id BIGINT UNSIGNED NULL, event_type VARCHAR(80) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(tenant_id) REFERENCES tenants(id));
--- Questions/options stored in immutable version JSON; validate in application.
--- Sessions, registration staging, subscriptions and deletion workflows require migrations before production.
+PRAGMA foreign_keys = ON;
+PRAGMA recursive_triggers = ON;
+
+CREATE TABLE tenants (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) STRICT;
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    first_name TEXT NOT NULL,
+    surname TEXT NOT NULL,
+    email TEXT COLLATE NOCASE NOT NULL UNIQUE,
+    verified_at TEXT NULL
+) STRICT;
+
+CREATE TABLE tenant_users (
+    tenant_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    role TEXT CHECK(role IN ('owner','member')) NOT NULL,
+    PRIMARY KEY(tenant_id,user_id),
+    FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+    FOREIGN KEY(user_id) REFERENCES users(id)
+) STRICT;
+
+CREATE TABLE assessment_templates (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE assessment_versions (
+    id INTEGER PRIMARY KEY,
+    template_id TEXT NOT NULL,
+    version INTEGER NOT NULL CHECK(version > 0),
+    definition TEXT NOT NULL CHECK(json_valid(definition)),
+    published_at TEXT NULL,
+    UNIQUE(template_id,version),
+    FOREIGN KEY(template_id) REFERENCES assessment_templates(id)
+) STRICT;
+
+CREATE TABLE campaigns (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    version_id INTEGER NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    active INTEGER CHECK(active IN (0,1)) NOT NULL DEFAULT TRUE,
+    UNIQUE(tenant_id,id,version_id),
+    FOREIGN KEY(tenant_id) REFERENCES tenants(id),
+    FOREIGN KEY(version_id) REFERENCES assessment_versions(id)
+) STRICT;
+
+CREATE TABLE respondents (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    first_name TEXT NOT NULL,
+    email TEXT COLLATE NOCASE NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(tenant_id,id),
+    FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) STRICT;
+
+CREATE TABLE submissions (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    campaign_id INTEGER NOT NULL,
+    version_id INTEGER NOT NULL,
+    respondent_id INTEGER NOT NULL,
+    idempotency_key TEXT NOT NULL,
+    score INTEGER NULL CHECK(score BETWEEN 0 AND 100),
+    result TEXT NOT NULL CHECK(json_valid(result)),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(tenant_id,id),
+    UNIQUE(campaign_id,idempotency_key),
+    FOREIGN KEY(tenant_id,campaign_id,version_id) REFERENCES campaigns(tenant_id,id,version_id),
+    FOREIGN KEY(tenant_id,respondent_id) REFERENCES respondents(tenant_id,id)
+) STRICT;
+
+CREATE TABLE answers (
+    tenant_id INTEGER NOT NULL,
+    submission_id INTEGER NOT NULL,
+    question_id TEXT NOT NULL,
+    option_id TEXT NOT NULL,
+    points INTEGER CHECK(points BETWEEN 0 AND 255),
+    PRIMARY KEY(tenant_id,submission_id,question_id),
+    FOREIGN KEY(tenant_id,submission_id) REFERENCES submissions(tenant_id,id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE consent_events (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    respondent_id INTEGER NOT NULL,
+    purpose TEXT NOT NULL,
+    granted INTEGER CHECK(granted IN (0,1)) NOT NULL,
+    notice_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(tenant_id,respondent_id) REFERENCES respondents(tenant_id,id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE access_tokens (
+    id INTEGER PRIMARY KEY,
+    token_hash BLOB CHECK(length(token_hash)=32) NOT NULL UNIQUE,
+    purpose TEXT CHECK(purpose IN ('verify','login','result')) NOT NULL,
+    user_id INTEGER NULL,
+    tenant_id INTEGER NULL,
+    submission_id INTEGER NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT NULL,
+    revoked_at TEXT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id),
+    FOREIGN KEY(tenant_id,submission_id) REFERENCES submissions(tenant_id,id) ON DELETE CASCADE,
+    CHECK((purpose='result' AND tenant_id IS NOT NULL AND submission_id IS NOT NULL AND user_id IS NULL) OR (purpose IN ('verify','login') AND user_id IS NOT NULL AND submission_id IS NULL AND tenant_id IS NULL))
+) STRICT;
+
+CREATE TABLE email_queue (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NULL,
+    user_id INTEGER NULL,
+    submission_id INTEGER NULL,
+    kind TEXT NOT NULL,
+    dedupe_key TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL CHECK(status IN ('pending','processing','sent','failed')) DEFAULT 'pending',
+    attempts INTEGER NOT NULL CHECK(attempts >= 0) DEFAULT 0,
+    next_attempt_at TEXT NOT NULL,
+    CHECK((tenant_id IS NULL) = (submission_id IS NULL)),
+    FOREIGN KEY(user_id) REFERENCES users(id),
+    FOREIGN KEY(tenant_id,submission_id) REFERENCES submissions(tenant_id,id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE audit_log (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    actor_id INTEGER NULL,
+    event_type TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(tenant_id,actor_id) REFERENCES tenant_users(tenant_id,user_id),
+    FOREIGN KEY(tenant_id) REFERENCES tenants(id)
+) STRICT;
+
+CREATE INDEX email_due ON email_queue(status, next_attempt_at);
+
+CREATE TRIGGER published_update BEFORE UPDATE ON assessment_versions
+WHEN OLD.published_at IS NOT NULL
+BEGIN
+    SELECT RAISE(ABORT, 'Published versions are immutable');
+END;
+
+CREATE TRIGGER published_delete BEFORE DELETE ON assessment_versions
+WHEN OLD.published_at IS NOT NULL
+BEGIN
+    SELECT RAISE(ABORT, 'Published versions are immutable');
+END;
+
+-- REPLACE can bypass delete triggers on connections with recursive triggers off.
+CREATE TRIGGER published_replace BEFORE INSERT ON assessment_versions
+WHEN EXISTS (
+    SELECT 1 FROM assessment_versions WHERE published_at IS NOT NULL
+    AND (id = NEW.id OR (template_id = NEW.template_id AND version = NEW.version))
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Published versions are immutable');
+END;
+
+PRAGMA user_version = 1;

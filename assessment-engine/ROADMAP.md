@@ -1,5 +1,5 @@
 # Roadmap
-1. Scaffold FastAPI, Docker Compose, MySQL migrations, configuration and CI.
+1. Complete locally, pending review. PHP/PDO SQLite foundation, Python initialiser, synthetic fixtures, read-only catalogue, compatibility check and pytest suite. CI and migrations remain future work.
 2. Implement template validation, scoring and tests (0/100, unknown, N/A, flags, versioning).
 3. Mobile questionnaire, capture and results with accessible controls.
 4. Consultant verification, session handling, tenant provisioning and campaign sharing.
