@@ -1,6 +1,6 @@
 'use strict';
 const app = document.getElementById('app');
-const campaign = new URLSearchParams(location.search).get('campaign') || '';
+const campaign = new URLSearchParams(location.search).get('campaign') || document.querySelector('main').dataset.campaign;
 const endpoint = 'campaign.php?' + new URLSearchParams({campaign});
 const labels = {
     technology: 'Technology & data', people: 'People & knowledge',
@@ -73,7 +73,7 @@ function go(n) {
 function capture() {
     progress(step);
     add('h1', 'See your results');
-    add('p', 'Use fictional details only. The Resilient Future Project saves your name, email, answers, results and permissions locally for ' +
+    add('p', 'Use fictional details only. The Resilient Future Project saves your name, email, answers, results and permissions in the test database for ' +
         assessment.organisation + ' to test this assessment. Records remain until the test database is cleared. No email will be sent.');
     const form = add('form');
     form.autocomplete = 'off';
@@ -171,7 +171,7 @@ function results(report) {
             'Maintain and regularly test your existing arrangements.');
     }
     add('p', assessment.disclaimer);
-    add('p', 'Saved locally. No email has been sent. Leaving this page closes your report.');
+    add('p', 'Saved in the test database. No email has been sent. Leaving this page closes your report.');
     btn('Finish and clear screen', () => location.reload(), 'primary');
     focusHeading();
 }

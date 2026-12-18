@@ -36,3 +36,7 @@ config.local.*
 private.*
 auth.json
 pytest-of-*/
+*.zip
+staging.json
+.htpasswd*
+*.htpasswd

@@ -33,7 +33,8 @@ def site(tmp_path):
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}/invite/assessment/"
-    proc = subprocess.Popen(["php", "-S", f"127.0.0.1:{port}", "-t", "public", "tools/subdirectory.php"],
+    proc = subprocess.Popen(["php", "-d", f"sys_temp_dir={tmp_path}", "-S", f"127.0.0.1:{port}",
+                             "-t", "public", "tools/subdirectory.php"],
                             cwd=tmp_path, stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):

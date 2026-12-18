@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class Campaign
 {
-    private const NOTICE = 'development-v1';
+    private string $notice;
     private array $row;
     private string $revision;
 
@@ -24,7 +24,8 @@ final class Campaign
             throw new OutOfBoundsException();
         }
         $this->row = $row;
-        $this->revision = hash('sha256', json_encode([$row, self::NOTICE], JSON_THROW_ON_ERROR));
+        $this->notice = Database::environment() . '-v1';
+        $this->revision = hash('sha256', json_encode([$row, $this->notice], JSON_THROW_ON_ERROR));
     }
 
     public function questionnaire(): array
@@ -106,7 +107,7 @@ final class Campaign
             'INSERT INTO consent_events(tenant_id,respondent_id,purpose,granted,notice_version) VALUES(?,?,?,?,?)'
         );
         foreach ($permissions as $purpose => $granted) {
-            $consent->execute([$tenant, $person, $purpose, (int) $granted, self::NOTICE]);
+            $consent->execute([$tenant, $person, $purpose, (int) $granted, $this->notice]);
         }
         return $result;
     }

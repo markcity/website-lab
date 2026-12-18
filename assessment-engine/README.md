@@ -2,7 +2,19 @@
 
 The Resilient Future Project | markcity/website-lab | dev/assessment-engine
 
-Stage 3 is ready for local review. The mobile assessment saves synthetic submissions to SQLite. Email delivery is inactive. No consultant authentication, public results links or deployment. Work inside assessment-engine and keep main unchanged.
+Stage 3 was pushed. Stage 3.5 is deployed to restricted staging at [app.projektor.co.uk](https://app.projektor.co.uk/). Use fictional details only. Email delivery is inactive. Work inside assessment-engine and keep main unchanged.
+
+## Stage 3.5 restricted staging
+
+The project owner confirmed the live questionnaire worked on a phone on 18 December 2026.
+
+See the [server handover and release checklist](STAGING.md) for https://app.projektor.co.uk/. The web server requires the dedicated reviewer login. All 12 compatibility checks and a 375 px mobile walkthrough passed on 18 December 2026. The public directory is /var/www/app.projektor.co.uk/public/ and the private application directory is /var/www/assessment-private/. The database path is /var/www/assessment-private/var/staging.sqlite. Development stays separate on Windows. Production remains disabled.
+
+Use the [VPS setup guide](vps-setup.md) to rebuild, verify or troubleshoot the Ubuntu server. The [saved server configuration](deployment/vps/etc/) mirrors the deployed files. The local suite passed 47 tests. On Windows use a fresh pytest directory.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --basetemp="var/suite-$([guid]::NewGuid())"
+```
 
 ## Start or resume on Windows
 
@@ -52,7 +64,7 @@ Run this from the same folder. Stop with Ctrl+C.
 php -S 127.0.0.1:8001 -t public tools/subdirectory.php
 ```
 
-Open [the nested test campaign](http://127.0.0.1:8001/invite/assessment/assessment.php?campaign=projektor-digital). The development router exposes only the assessment page, its script, stylesheet and campaign endpoint. All asset and API URLs are relative. A future web server should map the URL prefix with a trailing slash to public/ alone, keeping src/, tools/, database/ and var/ outside the document root. Exclude the development homepage, checker, demo and synthetic fixtures from production. The router is for local testing only.
+Open [the nested test campaign](http://127.0.0.1:8001/invite/assessment/assessment.php?campaign=projektor-digital). The development router exposes only the assessment page, its script, stylesheet and campaign endpoint. All asset and API URLs are relative. The router is for local testing only. Use the separate protected packages for staging.
 
 ### Submission behaviour
 

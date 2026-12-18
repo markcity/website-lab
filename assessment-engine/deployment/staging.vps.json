@@ -1,0 +1,4 @@
+{
+  "environment": "staging",
+  "database": "/var/www/assessment-private/var/staging.sqlite"
+}

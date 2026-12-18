@@ -1,0 +1,6 @@
+# Apache 2.4, scoped to /assessment-test/ only. Enforce HTTPS at the virtual host.
+AuthType Basic
+AuthName "Restricted assessment staging"
+AuthBasicProvider file
+AuthUserFile "/var/www/assessment-private/.htpasswd"
+Require valid-user

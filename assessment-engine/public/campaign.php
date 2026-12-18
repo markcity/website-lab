@@ -18,7 +18,7 @@ function reject(int $status): never
 
 function limitRequests(bool $post): void
 {
-    $db = new PDO('sqlite:' . dirname(__DIR__) . '/var/throttle.sqlite');
+    $db = new PDO('sqlite:' . dirname(Database::path()) . '/throttle.sqlite');
     $db->exec('PRAGMA busy_timeout=2000');
     $db->exec('CREATE TABLE IF NOT EXISTS requests (started INTEGER, client TEXT PRIMARY KEY, hits INTEGER)');
     $window = time();
@@ -47,6 +47,9 @@ try {
     limitRequests($post);
     $slug = $_GET['campaign'] ?? null;
     if (!is_string($slug) || !preg_match('/^[a-z0-9-]{1,80}$/D', $slug) || count($_GET) !== 1) {
+        reject(404);
+    }
+    if (Database::environment() === 'staging' && $slug !== 'staging-demo') {
         reject(404);
     }
     if ($slug === 'projektor-digital' && (PHP_SAPI !== 'cli-server'
