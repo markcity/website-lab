@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd /var/backups/assessment
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+temp=$(mktemp .snapshot.XXXXXXXX)
+trap 'rm -f -- "$temp"' EXIT
+runuser -u assessment -- php /usr/local/lib/assessment/snapshot.php /var/www/assessment-private/var/staging.sqlite |
+    openssl cms -encrypt -binary -outform DER -aes-256-gcm -out "$temp" \
+        -recip /etc/assessment-backup/recipient.pem -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+test -s "$temp"
+mv -- "$temp" "staging-$stamp.cms"
+find . -maxdepth 1 -type f -name 'staging-????????T??????Z.cms' -mmin +20160 -delete

@@ -1,0 +1,14 @@
+[Unit]
+Description=Verified encrypted snapshot of Assessment Engine staging
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/assessment-backup
+UMask=0077
+TimeoutStartSec=120
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/assessment
+PrivateNetwork=true
+NoNewPrivileges=true

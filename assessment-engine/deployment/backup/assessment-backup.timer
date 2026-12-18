@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly Assessment Engine staging backup
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 UTC
+Persistent=true
+Unit=assessment-backup.service
+
+[Install]
+WantedBy=timers.target

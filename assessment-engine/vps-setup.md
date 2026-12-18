@@ -188,4 +188,4 @@ The initial authenticated probe through Apache verified PHP 8.3.6, SQLite 3.45.1
 | 500 or 503 | Inspect /var/log/apache2/assessment-error.log, then run `journalctl -u php8.3-fpm -n 50`. Verify socket and file permissions. |
 | Low disk space | Inspect `df -h /`, `journalctl --disk-usage` and Apache log sizes. Preserve the database and required logs. |
 
-Restore the previous configuration from the private snapshot if a change fails. Validate Apache and PHP-FPM before reloading. Keep access restricted throughout recovery. Off-server backups and a tested SQLite restore remain outstanding before collecting real data.
+Restore the previous configuration from the private snapshot if a change fails. Validate Apache and PHP-FPM before reloading. Keep access restricted throughout recovery. The [nightly encrypted backup job](BACKUPS.md) has passed an in-memory Windows restore drill. Recurring off-server storage and independent key recovery remain outstanding before collecting real data.

@@ -10,7 +10,7 @@ The project owner confirmed the live questionnaire worked on a phone on 18 Decem
 
 See the [server handover and release checklist](STAGING.md) for https://app.projektor.co.uk/. The web server requires the dedicated reviewer login. All 12 compatibility checks and a 375 px mobile walkthrough passed on 18 December 2026. The public directory is /var/www/app.projektor.co.uk/public/ and the private application directory is /var/www/assessment-private/. The database path is /var/www/assessment-private/var/staging.sqlite. Development stays separate on Windows. Production remains disabled.
 
-Use the [VPS setup guide](vps-setup.md) to rebuild, verify or troubleshoot the Ubuntu server. The [saved server configuration](deployment/vps/etc/) mirrors the deployed files. The local suite passed 47 tests. On Windows use a fresh pytest directory.
+Use the [VPS setup guide](vps-setup.md) to rebuild, verify or troubleshoot the Ubuntu server. The [saved server configuration](deployment/vps/etc/) mirrors the deployed files. See [encrypted backups and restore checks](BACKUPS.md) and the [Stage 4 consultant journey review](STAGE4.md). The local suite passed 49 tests. On Windows use a fresh pytest directory.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q --basetemp="var/suite-$([guid]::NewGuid())"
